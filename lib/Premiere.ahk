@@ -572,6 +572,7 @@ $^v::
 	SendInput(ksa.prem.Paste)
 	prem.__remoteUXP('custom/setPlayheadPosTicks',, "ticks=" t)
 }
+$!v::SendInput(ksa.prem.Paste)
 
 ^!+w::
 {
