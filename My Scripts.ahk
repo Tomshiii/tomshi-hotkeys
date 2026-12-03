@@ -3,8 +3,8 @@
  * The ahk version listed below is the version I am using while generating the current release (so the version that is being tested on)
  * @file My Scripts.ahk
  * @author Tomshi
- * @date 2026/11/30
- * @version 2.35.19
+ * @date 2026/12/01
+ * @version 2.35.20
  ***********************************************************************/
 
 #SingleInstance Force
@@ -135,8 +135,15 @@ start.checkShortcuts()
 start.__Delete()
 start := ""
 
+try {
+	localHotkeyless := FileRead(ptf.Backups "\Adobe Backups\Premiere\HotkeylessAHK\HotkeylessAHK.ahk")
+	repoHotkeyless  := FileRead(ptf["HotkeylessAHK"])
+	if repoHotkeyless != localHotkeyless
+		Run(ptf.Backups "\Adobe Backups\Premiere\HotkeylessAHK\replaceHotkeyless.ahk")
+}
+
 if USB.isUSBConnected("VID_04F3&PID_026F") || WinGet.isBluetoothConnected('E9PRO BT1') {
-	out := cmd.result(Format('py -3.13 {1} {2}', "E9Pro_set.py", "battery"),,, ptf.SupportFiles "\Mouse Stuff\")
+	out := cmd.result(Format('py -3.13 {1} {2}', "E9Pro_set.py", "battery"),,, ptf.hotkeysDir "\Mouse Stuff\")
 	if RegExMatch(Trim(out, " `r`n`t"), "^(\d+)%$", &m) {
 		batteryPercent := Integer(m[1])
 		text := batteryPercent "%"
