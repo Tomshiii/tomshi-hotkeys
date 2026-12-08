@@ -15,6 +15,12 @@ F20::
         SendInput("!{Up}")
         return
     }
+
+    ; the folder was entered from search results; the title begins with search-ms:
+    ; but the tab's real path is a normal folder
+    if InStr(WinGetTitle("A"), "search-ms:") && explorer.goUp()
+        return
+
     expl := explorer.cancelSearch()
     switch {
         case (expl == null): return
@@ -50,6 +56,9 @@ F20::
 }
 F19::explorer.cancelSearch()
 
++F1::explorer.cycleView(, 1)
+^F1::explorer.cycleView(, -1)
+F1::explorer.toggleView()
 
 
 #+F::delaySI(100, "{F11}", "{F11}")
