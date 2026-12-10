@@ -3,9 +3,10 @@
 #Include Classes\clip.ahk
 #Include Functions\FormatWeekRange.ahk
 #Include Functions\FormatWeekDay.ahk
+#Include Functions\getSelectedText.ahk
 ; }
 
-^+c::clip.search("", "chrome.exe")
+^+c::clip.search("", "chrome.exe", getSelectedText())
 ^+t::SendInput(A_YYYY "-" A_MM "-" A_DD)
 ^1::SendText(FormatWeekRange())
 ^2::SendText(FormatWeekRange(, 1))

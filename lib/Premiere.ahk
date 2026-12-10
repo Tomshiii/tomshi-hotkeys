@@ -447,8 +447,19 @@ F23::prem.wheelEditPoint(KSA.prem.timelineWindow, KSA.prem.nextEditPoint,, true)
 *XButton2::prem.mousedrag(KSA.prem.handTool, KSA.prem.selectionTool) ;changes the tool to the hand tool while mouse button is held ;check the various Functions scripts for the code to this preset & the keyboard shortcuts ini file for the tool shortcuts
 
 
-/* <!WheelUp::
-<!WheelDown:: */
+
+<!WheelUp::
+<!WheelDown::
+{
+	;// blocks any mousewheel actions from doing anything before `prem.layerSizeAdjust()` activates fully from doing anything
+	if prem.blockWheel
+        return
+	hot := getHotkeysArr()
+	key := GetKeyName(hot[-1])
+	if key = "WheelUp" || key = "WheelDown"
+		try SendInput("{LAlt Down}{" GetKeyName(hot[-1]) "}")
+}
+
 <+WheelUp::
 <+WheelDown::prem.accelScroll(5, 25)
 ;// the below needs to be above^ or the below will not fire instantly
@@ -771,26 +782,6 @@ F14 & LButton::
 	delaySI(16, "{LButton Down}", "{Ctrl Down}")
 	KeyWait(kwait)
 	delaySI(16, "{LButton Up}", "{Ctrl Up}")
-}
-
-$!WheelUp::
-$!WheelDown::
-{
-	if prem.blockWheel
-        return
-	hot := getHotkeysArr()
-	key := GetKeyName(hot[-1])
-	if key = "WheelUp" || key = "WheelDown"
-		try SendInput("{LAlt Down}{" GetKeyName(hot[-1]) "}")
-}
-WheelUp::
-WheelDown::
-{
-	if prem.MButtonPanning = true {
-		checkStuck(["Ctrl", "MButton", "LButton", "WheelUp", "WheelDown"])
-		return
-	}
-	SendInput("{" A_ThisHotkey "}")
 }
 
 /** trim script alerts */

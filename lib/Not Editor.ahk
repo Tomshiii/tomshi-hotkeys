@@ -7,6 +7,7 @@
 #Include Classes\topBorder.ahk
 #Include Functions\fastWheel.ahk
 #Include Functions\youMouse.ahk
+#Include Functions\getSelectedText.ahk
 #Include Other\UIA\UIA.ahk
 ; }
 
@@ -32,7 +33,7 @@ x::x */
 ^SPACE::topBorder.Toggle()
 
 ;searchgoogleHotkey;
-^+c::clip.search("https://duckduckgo.com/?t=ffab&q=", "firefox.exe") ;runs a google search of highlighted text
+^+c::clip.search("https://duckduckgo.com/?t=ffab&q=", "firefox.exe", getSelectedText()) ;runs a google search of highlighted text
 
 $^c::
 {

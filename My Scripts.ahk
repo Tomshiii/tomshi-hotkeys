@@ -3,12 +3,34 @@
  * The ahk version listed below is the version I am using while generating the current release (so the version that is being tested on)
  * @file My Scripts.ahk
  * @author Tomshi
- * @date 2026/12/01
- * @version 2.35.20
+ * @date 2026/12/10
+ * @version 2.35.21
  ***********************************************************************/
 
 #SingleInstance Force
 #Requires AutoHotkey v2.0
+
+global overCombo := false
+SetTimer(UpdateComboState, 1)
+
+/** checks the cursor when within Premiere to determine if a combobox is under the cursor. Then we use a hotkey elsewhere to return scroll adjustment functionality to comboboxes */
+UpdateComboState() {
+	coord.s()
+	static lastX := -1, lastY := -1
+	global overCombo
+
+	if !WinActive("ahk_exe Adobe Premiere Pro.exe") {
+		overCombo := false
+		return
+	}
+	MouseGetPos(&x, &y)          ; make sure CoordMode("Mouse", "Screen") is set globally
+	if x = lastX && y = lastY    ; only re-query when the mouse has actually moved
+		return
+	lastX := x, lastY := y
+
+	try el := UIA.ElementFromPoint(x, y,, false)
+	overCombo := IsSet(el) && el.Type = 50003 && el.Length
+}
 
 ; { \\ #Includes
 #Include "%A_Appdata%\tomshi\lib"
@@ -262,6 +284,47 @@ GroupAdd("explore_group", "ahk_class File Pilot ahk_exe FPilot.exe")
 ;
 ;=============================================================================================================================================
 ;//! Premiere
+#HotIf overCombo || prem.MButtonPanning = true
+;// the below code is designed to return mousewheel scroll functionality to comboboxes within Premiere
+;// as the ability to do so was removed in premiere 27.0
+;// This functionality is split with a settimer up above because otherwise scrolling becomes laggy/hitches due to extensive checking every mousewheel action
+WheelUp::
+WheelDown::
+{
+	;// this block stops accidental MouseWheels while dragging with MButton from doing anything
+	;// requires the `~MButton::` hotkey set within `lib\Premiere.ahk` to do anything
+	if prem.MButtonPanning = true {
+		checkStuck(["Ctrl", "MButton", "LButton", "WheelUp", "WheelDown"])
+		return
+	}
+	k := InStr(A_ThisHotkey, "Up") ? "WheelUp" : "WheelDown"
+
+	coord.s()
+	MouseGetPos(&x, &y)
+	try el := UIA.ElementFromPoint(x, y,, false)
+	catch {
+		MouseClick(k)
+		return
+	}
+	if el.Type != 50003 || !el.Length {
+		MouseClick(k)   ; not mouse_event/SendInput, so the hooks stay installed
+		return
+	}
+
+	initialName := el.Value
+	filtered := UIA.Filter(el.Children, e => (e.name != ""))
+	for child in filtered {
+		if child.name = initialName {
+			checkVal := (k = "WheelUp") ? A_Index - 1 : A_Index + 1
+			if checkVal > filtered.Length || checkVal < 1
+				filtered[(k = "WheelUp") ? filtered.Length : 1].Select()
+			else
+				filtered[checkVal].Select()
+			return
+		}
+	}
+}
+
 #HotIf WinActive(editors.Premiere.winTitle) && !GetKeyState("F24")
 
 #Include lib\Premiere.ahk
