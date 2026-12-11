@@ -469,7 +469,7 @@ LAlt & MButton::prem.layerSizeAdjust(, true)
 
 ;// allExcept
 ^!+`::prem.toggleEnabled(1, "aud",, "all", "settings")
-<!+`::prem.toggleEnabled(1, "aud", 1, "all", "settings")
+<!+`::prem.toggleEnabled(1, "aud", "settings", "all", "settings")
 <!+1::
 <!+2::
 <!+3::
@@ -478,7 +478,7 @@ LAlt & MButton::prem.layerSizeAdjust(, true)
 <!+6::
 <!+7::
 <!+8::
-<!+9::prem.toggleEnabled(, "aud", 1, true, "settings")
+<!+9::prem.toggleEnabled(, "aud", "settings", true, "settings")
 
 <!c::prem.__remoteUXP('custom/closeClipSourceMon')
 <!+c::prem.__remoteUXP('custom/closeAllClipSourceMon')

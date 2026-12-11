@@ -3,15 +3,15 @@
  * The ahk version listed below is the version I am using while generating the current release (so the version that is being tested on)
  * @file My Scripts.ahk
  * @author Tomshi
- * @date 2026/12/10
- * @version 2.35.21
+ * @date 2026/12/11
+ * @version 2.35.22
  ***********************************************************************/
 
 #SingleInstance Force
 #Requires AutoHotkey v2.0
 
 global overCombo := false
-SetTimer(UpdateComboState, 1)
+SetTimer(UpdateComboState, 100)
 
 /** checks the cursor when within Premiere to determine if a combobox is under the cursor. Then we use a hotkey elsewhere to return scroll adjustment functionality to comboboxes */
 UpdateComboState() {
@@ -23,6 +23,8 @@ UpdateComboState() {
 		overCombo := false
 		return
 	}
+	if A_TimeIdle < 100
+		return
 	MouseGetPos(&x, &y)          ; make sure CoordMode("Mouse", "Screen") is set globally
 	if x = lastX && y = lastY    ; only re-query when the mouse has actually moved
 		return
