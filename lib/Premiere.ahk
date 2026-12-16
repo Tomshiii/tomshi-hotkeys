@@ -526,26 +526,18 @@ $!v::SendInput(ksa.prem.Paste)
 		return
 	gTitle := "Nested Sequence Name:"
 	;// portions of the below code are taken from ; https://www.autohotkey.com/boards/viewtopic.php?f=83&t=140577
-	nestedGUI := Gui("-Resize +E0x80000", gTitle)
+	nestedGUI := Gui("-Resize", gTitle)
 	hwnd := nestedGUI.Hwnd
-	__setMica(hwnd, nestedGUI)
+	__setDark(hwnd, nestedGUI)
 
-	__setMica(hwnd, guiObj) {
-		; 2. Set layered window attributes (LWA_ALPHA = 2)
-		DllCall("user32\SetLayeredWindowAttributes", "Ptr", hwnd, "UInt", 0, "UChar", 255, "UInt", 2)
-
-		; 3. Apply backdrop (DWMWA_SYSTEMBACKDROP_TYPE = 38, Off = 1, Mica = 2, Frosted = 2, Mica Alt = 2, )
-		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 38, "Int*", 2, "UInt", 4)
-
-		; 4. Apply Glass Margins into the entire client area
-		margins := Buffer(16, 0)
-		NumPut("Int", -1, "Int", -1, "Int", -1, "Int", -1, margins, 0)
-		DllCall("dwmapi\DwmExtendFrameIntoClientArea", "Ptr", hwnd, "Ptr", margins)
-		; 5. Pure Black background becomes fully transparent to the DWM, exposing the Mica!
-		guiObj.BackColor := "000000"
-		; 6. DwmSetWindowAttribute - Titlebar dark emmersive  --- 19/20 = darkmode, 0 = lightmode
-		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 20, "Int*", 1, "UInt", 4)
+	__setDark(hwnd, guiObj) {
+		guiObj.BackColor := "202020"
+		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 20, "Int*", 1, "UInt", 4)  ; dark mode
+		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 38, "Int*", 2, "UInt", 4)  ; Mica
+		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 35, "UInt*", 0x202020, "UInt", 4)  ; caption color (BGR)
+		DllCall("dwmapi\DwmSetWindowAttribute", "Ptr", hwnd, "UInt", 34, "UInt*", 0x202020, "UInt", 4)  ; border color
 	}
+
 	OnInputEnd(*) {
 		nestName := nestedGUI.InpUser.Value
 		nestedGUI.Destroy()
@@ -600,9 +592,9 @@ $!v::SendInput(ksa.prem.Paste)
 	if lockedTracks.audio.notVisible = true || lockedTracks.video.notVisible = true {
 		closed := false
 		lTitle := "Some layers may not be visible"
-		notVisGUI := Gui("-Resize +E0x80000", lTitle)
+		notVisGUI := Gui("-Resize", lTitle)
 		hwnd2 := notVisGUI.Hwnd
-		__setMica(hwnd2, notVisGUI)
+		__setDark(hwnd2, notVisGUI)
 		notVisGUI.SetFont("s10 w300 cWhite", "Segoe UI Variable Display")
 		notVisGUI.Add("Text", "w230 BackgroundTrans vlayerText", "Some layers may not be visible within the timeline; this may cause issues.`n`nDo you wish to continue?")
 		notVisGUI["layerText"].GetPos(&x, &y)
