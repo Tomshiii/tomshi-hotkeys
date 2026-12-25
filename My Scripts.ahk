@@ -3,8 +3,8 @@
  * The ahk version listed below is the version I am using while generating the current release (so the version that is being tested on)
  * @file My Scripts.ahk
  * @author Tomshi
- * @date 2026/12/11
- * @version 2.35.22
+ * @date 2026/12/24
+ * @version 2.35.23
  ***********************************************************************/
 
 #SingleInstance Force
@@ -57,6 +57,8 @@ UpdateComboState() {
 #Include Classes\keys.ahk
 #Include Classes\errorLog.ahk
 #Include Classes\USB.ahk
+#Include Classes\bluetooth.ahk
+#Include Classes\constants.ahk
 #Include Functions\mouseDrag.ahk
 #Include Functions\getLocalVer.ahk
 #Include Functions\fastWheel.ahk
@@ -166,14 +168,8 @@ try {
 		Run(ptf.Backups "\Adobe Backups\Premiere\HotkeylessAHK\replaceHotkeyless.ahk")
 }
 
-if USB.isUSBConnected("VID_04F3&PID_026F") || WinGet.isBluetoothConnected('E9PRO BT1') {
-	out := cmd.result(Format('py -3.13 {1} {2}', "E9Pro_set.py", "battery"),,, ptf.hotkeysDir "\Mouse Stuff\")
-	if RegExMatch(Trim(out, " `r`n`t"), "^(\d+)%$", &m) {
-		batteryPercent := Integer(m[1])
-		text := batteryPercent "%"
-		notifyExt.showIfNotExist('E9Pro_Battery',, text, 'C:\Windows\System32\mmcndmgr.dll|icon51',,, (batteryPercent > 20 ? 'bdr=Green' : 'bdr=Red') ' iw=20 pad=5,5,4,8,8,8,4,5 dgc=0 dga=1 dur=5 pos=TR show=Fade@250 hide=Fade@250 maxW=400')
-	}
-}
+if FileExist(ptf.StreamDeckAHK "\showDeviceBattery.ahk")
+	Run(ptf.StreamDeckAHK "\showDeviceBattery.ahk",, "Hide")
 
 ;=============================================================================================================================================
 ;

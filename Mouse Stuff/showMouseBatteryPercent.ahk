@@ -3,6 +3,7 @@
 #Include Classes\notifyExt.ahk
 #Include Classes\ptf.ahk
 #Include Classes\cmd.ahk
+#Include Classes\constants.ahk
 ; }
 
 ;// this script was mostly just messing around, I don't really have an intention on using it fulltime anywhere
@@ -15,8 +16,8 @@ __doCheck(*) {
     static battNotify := unset
     global lastCheck
 
-    out := cmd.result(Format('py -3.13 {1} {2}', "E9Pro_set.py", "battery"),,, currentDir)
-    if !RegExMatch(Trim(out, " `r`n`t"), "^(\d+)%$", &m) {
+    out := RunWait(currentDir "\getE9ProBatteryPercent.ahk",, "Hide")
+    if out = CONST.ErrorCode.GENERIC_FAIL {
         if Notify.Exist(notifyTag)
             Notify.Destroy(notifyTag)
         return
@@ -25,7 +26,7 @@ __doCheck(*) {
     if Notify.Exist(notifyTag) && A_TickCount - lastCheck < 60000
         return
     lastCheck := A_TickCount
-    batteryPercent := Integer(m[1])
+    batteryPercent := Integer(out)
     text := batteryPercent "%"
     if !Notify.Exist(notifyTag) {
         battNotify := Notify.Show(, text, 'C:\Windows\System32\mmcndmgr.dll|icon51',,, (batteryPercent > 20 ? 'bdr=Green' : 'bdr=Red') ' iw=20 pad=5,5,4,8,8,8,4,5 dgc=0 dga=1 dur=0 pos=BL show=Fade@250 hide=Fade@250 maxW=400 tag=' notifyTag)
